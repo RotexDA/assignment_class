@@ -1,0 +1,104 @@
+---
+title: "sales analysis classwork/assignment"
+author: "analysis"
+date: "2026-06-23"
+output: html_document
+---
+
+
+
+```{r}
+installed.packages("ggplot2")
+```
+
+
+
+```{r}
+# load necessary libraries
+
+library("dplyr")
+library("lubridate")
+library("ggplot2")
+
+```
+
+
+```{r}
+# import dataset
+
+sales <- read.csv(file.choose())
+str(sales)
+
+```
+
+```{r}
+ # Q: Which day of the week has the highest sales volume (units sold)?
+sales<-sales %>% mutate(new_day=wday(order_date,abbr = T,label = T)) %>% relocate(new_day,.after = order_date)
+str(sales)
+sales %>% group_by(new_day) %>% summarise(unit_sold=sum(quantity)) %>% slice_max(unit_sold,n=1)
+
+```
+
+
+```{r}
+ # Q: What is the revenue contribution (%) of each country?
+.
+```
+
+```{r}
+# Q: What is the average price of products in each category??
+
+```
+
+
+```{r}
+# Q: What percentage of orders were placed on weekends?
+
+```
+
+```{r}
+# Q: Which category had the highest revenue in Q4 overall?
+
+```
+
+```{r}
+# Q: What is the revenue split between Online and In-Store per country?
+
+```
+
+
+```{r}
+# Q: Which 3 products appear most frequently in orders?
+
+```
+
+```{r}
+# Q: Which payment method is most commonly used by customers?
+
+
+```
+
+```{r}
+# Q: What is the total revenue and transaction count by payment method?
+
+```
+
+```{r}
+# Q: How many transactions exceed $500 in value?
+
+```
+
+```{r}
+# Q: Which customers have made the most purchases?
+
+```
+
+```{r}
+# Q: How does sales seasonality differ by country?
+
+```
+
+```{r}
+# Q: What is the most common quantity purchased per transaction?
+```
+
