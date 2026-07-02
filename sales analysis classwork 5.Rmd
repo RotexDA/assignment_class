@@ -1,0 +1,118 @@
+---
+title: "sales analysis classwork/assignment"
+author: "analysis"
+date: "2026-06-23"
+output: html_document
+---
+
+```{r}
+install.packages("tidyverse")
+```
+
+
+
+
+```{r}
+# load necessary libraries
+
+library("dplyr")
+library("lubridate")
+library("ggplot2")
+
+```
+
+
+```{r}
+# import dataset
+sales <- read.csv(file.choose())
+str(sales)
+```
+
+```{r}
+ # Q: Which day of the week has the highest sales volume (units sold)?
+#sales$day_name<-NULL
+sales<-sales %>% mutate(day_name=wday(order_date,abbr = T,label = T)) %>% relocate(day_name,.after = order_date) 
+str(sales)
+sales %>%group_by(day_name) %>%  summarise(qty=sum(quantity)) %>% slice_max(qty)
+```
+
+
+```{r}
+ # Q: What is the revenue contribution (%) of each country?
+#sales %>% mutate(revenue=quantity*price) 
+sales<-sales %>% mutate(revenue=quantity*price)%>% mutate(rev_in_percent=round(revenue/sum(revenue)*100,2))
+str(sales)
+sales %>% group_by(country) %>% summarise(rev_perct=sum(rev_in_percent))
+```
+
+```{r}
+# Q: What is the average price of products in each category??
+sales %>% group_by(category) %>% summarise(avg_price=mean(price))
+```
+
+
+```{r}
+# Q: What percentage of orders were placed on weekends?
+sales<-sales %>% mutate(is_weekend=ifelse(day_name %in% c("sat","sun"),"weekend","weekdays"))
+str(sales)
+sales %>% group_by(is_weekend) %>% summarise(rev=sum(quantity))%>% mutate(weekend_in_perct=round(rev/sum(quantity)*100,2))
+```
+
+```{r}
+# Q: Which category had the highest revenue in Q4 overall?
+sales<-sales %>% mutate(quater=paste("Q",quarter(order_date)))
+str(sales)
+sales %>% filter(quater== "Q 4") %>% group_by(category) %>% summarise(rev=sum(revenue)) %>% slice_max(rev)
+
+```
+
+```{r}
+# Q: What is the revenue split between Online and In-Store per country?
+sales %>% group_by(country,channel) %>%mutate(revenue=quantity*price) %>% summarise(rev=sum(revenue))
+ 
+```
+
+
+```{r}
+# Q: Which 3 products appear most frequently in orders?
+sales %>% group_by(product) %>%  summarise(count=n()) %>% arrange(desc(count)) %>% slice_max(count,n=3)
+str(sales)
+```
+
+```{r}
+# Q: Which payment method is most commonly used by customers?
+sales %>% group_by(paymt_type) %>% summarise(count=n()) %>% slice_max(count)
+
+```
+
+```{r}
+# Q: What is the total revenue and transaction count by payment method?
+sales %>% group_by(paymt_type) %>% mutate(revenue=price*quantity) %>% summarise(rev=sum(revenue),(count=n()))
+```
+
+```{r}
+# Q: How many transactions exceed $500 in value?
+sales %>% mutate(new_price=sum(quantity)>500) %>% summarise(count=n())
+
+
+```
+
+```{r}
+# Q: Which customers have made the most purchases?
+sales %>% group_by(name) %>%mutate(revenue=price*quantity) %>%  summarise(rev=sum(revenue)) %>% slice_max(rev)
+
+```
+
+```{r}
+# Q: How does sales seasonality differ by country?
+sales<-sales %>% mutate(revenue=price*quantity)
+str(sales)
+sales %>% group_by(quater,country) %>% summarise(rev=sum(revenue)) %>% arrange(desc(quater))
+
+```
+
+```{r}
+# Q: What is the most common quantity purchased per transaction?
+sales %>% group_by(product) %>% summarise(count=n(),(sum(revenue))) %>% arrange(desc(count))
+```
+
